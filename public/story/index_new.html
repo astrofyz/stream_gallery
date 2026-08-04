@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+
+<!-- TODO: fill these in — they control link previews when you send the URL -->
+<title>How a rotating bar leaves its mark on star clusters</title>
+<meta name="description" content="TODO: one sentence, the finding, plain language.">
+<meta property="og:title" content="TODO: same as title">
+<meta property="og:description" content="TODO: same as description">
+<meta property="og:type" content="article">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* Palette — base tones taken from the viewer so the two pages read as one site.
+       The two accents are not decorative: amber marks the leading tail,
+       ice-blue the trailing tail. Use them that way consistently, including in charts. */
+    --void:    #0a0a0f;
+    --surface: #13131b;
+    --edge:    rgba(230,228,236,0.10);
+    --lead:    #FFB454;
+    --trail:   #6EC5E9;
+    --ink:     #E6E4EC;
+    --muted:   #8F8C9C;
+
+    --measure: 34rem;      /* reading column */
+    --wide:    64rem;      /* figures and viewer */
+    --display: "Fraunces", Georgia, serif;
+    --body:    "Source Sans 3", system-ui, sans-serif;
+    --mono:    "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:var(--void);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:1.0625rem;
+    line-height:1.72;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---- layout primitives ---------------------------------------------- */
+  .col{ width:min(100% - 2.5rem, var(--measure)); margin-inline:auto; }
+  .col-wide{ width:min(100% - 2.5rem, var(--wide)); margin-inline:auto; }
+
+  /* ---- the signature device -------------------------------------------
+     Two hairlines of unequal length: the tails a dissolving cluster grows
+     are not symmetric, and neither is this rule. It separates every section. */
+  .tails{ display:flex; gap:.5rem; align-items:center; margin:0 0 1.75rem; }
+  .tails i{ display:block; height:2px; border-radius:2px; }
+  .tails i:first-child{ width:5.5rem; background:var(--lead); }
+  .tails i:last-child{  width:2rem;   background:var(--trail); opacity:.8; }
+
+  /* ---- type ------------------------------------------------------------ */
+  .eyebrow{
+    font-family:var(--mono); font-size:.72rem; font-weight:500;
+    letter-spacing:.18em; text-transform:uppercase; color:var(--muted);
+    margin:0 0 1rem;
+  }
+
+  h1{
+    font-family:var(--display);
+    font-weight:300;
+    font-size:clamp(2.3rem, 6vw, 4rem);
+    line-height:1.06;
+    letter-spacing:-0.02em;
+    margin:0 0 1.25rem;
+    font-variation-settings:"SOFT" 0, "WONK" 1;
+  }
+
+  h2{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(1.55rem, 3.4vw, 2.1rem);
+    line-height:1.2;
+    letter-spacing:-0.015em;
+    margin:0 0 1rem;
+  }
+
+  h3{
+    font-family:var(--body); font-weight:600; font-size:1.0625rem;
+    letter-spacing:.01em; margin:2rem 0 .5rem;
+  }
+
+  p{ margin:0 0 1.15rem; }
+
+  .standfirst{
+    font-size:1.2rem; line-height:1.6; color:var(--muted);
+    max-width:30rem; margin-bottom:2rem;
+  }
+
+  strong{ font-weight:600; color:#fff; }
+
+  a{ color:var(--trail); text-underline-offset:.18em; text-decoration-thickness:1px; }
+  a:hover{ color:var(--lead); }
+  :focus-visible{ outline:2px solid var(--lead); outline-offset:3px; border-radius:2px; }
+
+  /* ---- sections -------------------------------------------------------- */
+  .hero{ padding:clamp(3rem, 9vh, 6rem) 0 2.5rem; }
+
+  .byline{
+    font-family:var(--mono); font-size:.78rem; color:var(--muted);
+    display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; align-items:center;
+  }
+  .byline a{ color:var(--ink); text-decoration:none; border-bottom:1px solid var(--edge); }
+  .byline a:hover{ color:var(--lead); border-color:var(--lead); }
+  /* byline sits above the title on this page */
+  .byline--top{ padding-bottom:1.5rem; margin-bottom:2.5rem; border-bottom:1px solid var(--edge); }
+
+  .band{ padding:clamp(3rem, 8vh, 5.5rem) 0; }
+
+  /* ---- the viewer ------------------------------------------------------ */
+  .viewer-wrap{ margin-inline:auto; }
+  .viewer-frame{
+    width:80%; height:min(78vh, 640px); min-height:440px;
+    border:1px solid var(--edge); border-radius:10px;
+    background:var(--void); display:block; color-scheme:dark;
+  }
+  .viewer-note{
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem 1.5rem;
+    font-family:var(--mono); font-size:.75rem; color:var(--muted);
+    margin-top:.85rem;
+  }
+  @media (max-width:640px){
+    .viewer-frame{ height:66vh; }
+  }
+
+  /* ---- figures --------------------------------------------------------- */
+  figure{ margin:2.5rem 0; }
+  figure img{ width:100%; height:auto; display:block; border-radius:8px; border:1px solid var(--edge); }
+  figcaption{
+    font-family:var(--mono); font-size:.75rem; line-height:1.6;
+    color:var(--muted); margin-top:.75rem;
+  }
+
+  /* legend chips — reuse the same two colours the tails are drawn in */
+  .key{ display:flex; gap:1.25rem; font-family:var(--mono); font-size:.75rem; color:var(--muted); margin-top:.5rem; }
+  .key span{ display:flex; align-items:center; gap:.45rem; }
+  .key b{ width:.7rem; height:.7rem; border-radius:2px; display:block; }
+
+  /* ---- pull quote / key finding ---------------------------------------- */
+  .finding{
+    font-family:var(--display); font-weight:300;
+    font-size:clamp(1.35rem, 3vw, 1.75rem); line-height:1.35;
+    color:#fff; border-left:2px solid var(--lead);
+    padding-left:1.5rem; margin:2.5rem 0;
+  }
+
+  /* ---- caveats / methods boxes ------------------------------------------ */
+  .caveats{
+    background:var(--surface); border:1px solid var(--edge);
+    border-radius:10px; padding:1.75rem 1.75rem .5rem;
+    margin-bottom:1.5rem;
+  }
+  .caveats h3{ margin-top:0; }
+  .caveats ul{ margin:0 0 1.25rem; padding-left:1.1rem; }
+  .caveats li{ margin-bottom:.6rem; }
+
+  /* ---- footer ---------------------------------------------------------- */
+  footer{ padding:4rem 0 5rem; border-top:1px solid var(--edge); margin-top:4rem; }
+  .links{ list-style:none; padding:0; margin:0; display:grid; gap:.85rem; }
+  .links a{ font-family:var(--mono); font-size:.85rem; text-decoration:none; color:var(--ink); }
+  .links a::before{ content:"→ "; color:var(--muted); }
+  .links a:hover{ color:var(--lead); }
+
+  /* ---- editing aid — DELETE .todo RULES AND MARKUP BEFORE PUBLISHING ---- */
+  .todo{ color:var(--lead); border-bottom:1px dashed var(--lead); }
+  figcaption.todo, .caveats .todo{ border-bottom:0; }
+  figcaption.todo::before{ content:"TODO · "; }
+
+  /* =======================================================================
+     FRAME ANIMATIONS
+     Each .anim block is a synced set of image sequences (panels).
+     On wide screens with motion allowed, the block becomes a tall scroll
+     track and the panels pin while frames advance ("scrollytelling").
+     On phones / reduced motion / no JS it is a normal figure with a slider.
+     ==================================================================== */
+  .anim{ margin:2.5rem 0; --ar:1/1; }
+
+  .anim-panels{
+    display:grid; gap:1rem; grid-template-columns:1fr; align-items:start;
+  }
+  @media (min-width:760px){
+    /* --cols is set inline on .anim-panels: 1 for solo, 2 for pairs */
+    .anim-panels{ grid-template-columns:repeat(var(--cols,1), 1fr); }
+  }
+
+  .anim figure{ margin:0; }
+  .anim img{
+    width:100%; height:auto; display:block;
+    aspect-ratio:var(--ar);
+    object-fit:cover;
+    border-radius:8px; border:1px solid var(--edge);
+    background:var(--surface);
+  }
+  .anim .panel-label{
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted); margin:0 0 .5rem;
+  }
+
+  .anim-controls{
+    display:flex; align-items:center; gap:1rem; margin-top:1rem;
+    font-family:var(--mono); font-size:.75rem; color:var(--muted);
+  }
+  .anim-controls input[type="range"]{ flex:1; accent-color:var(--lead); min-width:0; }
+  .anim-count{ white-space:nowrap; min-width:4.5rem; text-align:right; }
+
+  /* scrub mode: track goes tall, stage sticks near the top of the viewport */
+  .anim.scrub .anim-stage{
+    position:sticky; top:clamp(1rem, 6vh, 3.5rem);
+    padding-bottom:1rem;
+  }
+  .anim.scrub .anim-controls input[type="range"]{ pointer-events:none; opacity:.6; }
+
+  /* ---- motion ---------------------------------------------------------- */
+  .rise{ opacity:0; transform:translateY(12px); transition:opacity .6s ease, transform .6s ease; }
+  .rise.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion:reduce){
+    html{ scroll-behavior:auto; }
+    .rise{ opacity:1; transform:none; transition:none; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- =====================================================================
+     CONFIG — the one place to change the viewer address.
+     Set it to the deployed viewer URL. Everything on the page that points
+     at the viewer reads from here.
+     ================================================================== -->
+<script>
+  var VIEWER_URL = "https://stream-gallery.pages.dev/";
+</script>
+
+<!-- =====================================================================
+     HERO — byline first, then title, then one-sentence standfirst.
+     ================================================================== -->
+<header class="hero">
+  <div class="col">
+    <p class="byline byline--top">
+      <span>Anna Parul · Observatoire de Paris</span>
+      <a href="#paper">Read the paper</a>
+      <a href="#code">Code</a>
+    </p>
+    <h1><span class="todo">Title of the story goes here</span></h1>
+    <p class="standfirst todo">
+      Short explanation: one or two sentences, the finding in plain language.
+    </p>
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+  </div>
+</header>
+
+<!-- =====================================================================
+     SECTION 1 — INTRODUCTION OF THE PROBLEM
+     ================================================================== -->
+<section class="band" aria-labelledby="s1">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="s1">01 · The problem</p>
+    <h2 class="todo">Introduction of the problem</h2>
+
+    <p class="todo">
+      Paragraph introducing the Galaxy: what the Milky Way looks like, that it has a
+      rotating bar in the middle. Plain language, no jargon.
+    </p>
+
+    <figure>
+      <!-- Static image of the Galaxy. Drop the file at public/story/figures/galaxy.png -->
+      <img src="figures/galaxy.png" alt="TODO: describe the Galaxy image for screen readers">
+      <figcaption class="todo">Small caption for the Galaxy image.</figcaption>
+    </figure>
+
+    <p class="todo">
+      Paragraph introducing open clusters: what they are, where they live in the
+      Galaxy, why they are interesting.
+    </p>
+
+    <!-- Zoom from the Galaxy image into an open cluster.
+         Single-panel frame sequence: frames/intro-zoom/zoom_000.png … zoom_00N.png
+         With data-frames="1" it behaves as a plain static image. -->
+    <div class="anim" data-frames="8" data-pad="3" data-ar="1/1">
+      <div class="anim-track">
+        <div class="anim-stage">
+          <div class="anim-panels" style="--cols:1">
+            <figure>
+              <p class="panel-label">Zoom into the cluster</p>
+              <img data-tpl="frames/intro-zoom/zoom_{i}.png"
+                   src="frames/intro-zoom/zoom_000.png"
+                   alt="TODO: describe the zoom sequence for screen readers">
+              <figcaption class="todo">Small caption for the cluster zoom.</figcaption>
+            </figure>
+          </div>
+          <div class="anim-controls">
+            <input type="range" min="0" max="7" value="0" step="1" aria-label="Animation frame">
+            <span class="anim-count" data-count>1 / 8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 2 — EVOLUTION OF AN OPEN CLUSTER
+     ================================================================== -->
+<section class="band" aria-labelledby="s2">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="s2">02 · Evolution</p>
+    <h2 class="todo">Evolution of an open cluster</h2>
+
+    <p class="todo">
+      Paragraph explaining that a cluster loses stars as it orbits, and the escaped
+      stars form two tidal tails, one leading and one trailing.
+    </p>
+  </div>
+
+  <!-- Animation A: orbit | cluster, side by side on laptops, stacked on phones.
+       Frames: frames/evolution/orbit_000.png   … orbit_00N.png
+                frames/evolution/cluster_000.png … cluster_00N.png
+       Both sequences must have the same number of frames (data-frames). -->
+  <div class="col-wide">
+    <div class="anim" data-frames="16" data-pad="3" data-ar="1/1">
+      <div class="anim-track">
+        <div class="anim-stage">
+          <div class="anim-panels" style="--cols:2">
+            <figure>
+              <p class="panel-label">Orbit</p>
+              <img data-tpl="frames/evolution/orbit_{i}.png"
+                   src="frames/evolution/orbit_000.png"
+                   alt="TODO: describe the orbit panel for screen readers">
+              <figcaption class="todo">Small caption for the orbit panel.</figcaption>
+            </figure>
+            <figure>
+              <p class="panel-label">Cluster</p>
+              <img data-tpl="frames/evolution/cluster_{i}.png"
+                   src="frames/evolution/cluster_000.png"
+                   alt="TODO: describe the cluster panel for screen readers">
+              <figcaption class="todo">Small caption for the cluster panel.</figcaption>
+            </figure>
+          </div>
+          <div class="anim-controls">
+            <input type="range" min="0" max="15" value="0" step="1" aria-label="Animation frame">
+            <span class="anim-count" data-count>1 / 16</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p class="todo">
+      Paragraph explaining that the tidal tails look different in a barred potential —
+      what changes and what the reader should look for in the next animation.
+    </p>
+  </div>
+
+  <!-- Animation B: same layout, barred potential.
+       Frames: frames/barred/orbit_000.png + frames/barred/cluster_000.png, … -->
+  <div class="col-wide">
+    <div class="anim" data-frames="16" data-pad="3" data-ar="1/1">
+      <div class="anim-track">
+        <div class="anim-stage">
+          <div class="anim-panels" style="--cols:2">
+            <figure>
+              <p class="panel-label">Orbit</p>
+              <img data-tpl="frames/barred/orbit_{i}.png"
+                   src="frames/barred/orbit_000.png"
+                   alt="TODO: describe the orbit panel for screen readers">
+              <figcaption class="todo">Small caption for the orbit panel.</figcaption>
+            </figure>
+            <figure>
+              <p class="panel-label">Cluster</p>
+              <img data-tpl="frames/barred/cluster_{i}.png"
+                   src="frames/barred/cluster_000.png"
+                   alt="TODO: describe the cluster panel for screen readers">
+              <figcaption class="todo">Small caption for the cluster panel.</figcaption>
+            </figure>
+          </div>
+          <div class="anim-controls">
+            <input type="range" min="0" max="15" value="0" step="1" aria-label="Animation frame">
+            <span class="anim-count" data-count>1 / 16</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 3 — TRENDS IN POPULATIONS
+     ================================================================== -->
+<section class="band" aria-labelledby="s3">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="s3">03 · Populations</p>
+    <h2 class="todo">Trends in populations</h2>
+
+    <p class="todo">
+      Paragraph explaining that the interesting signal is not one cluster but the
+      behaviour of the whole population.
+    </p>
+  </div>
+
+  <!-- Animation C: frames/populations/orbit_000.png + frames/populations/cluster_000.png, … -->
+  <div class="col-wide">
+    <div class="anim" data-frames="16" data-pad="3" data-ar="1/1">
+      <div class="anim-track">
+        <div class="anim-stage">
+          <div class="anim-panels" style="--cols:2">
+            <figure>
+              <p class="panel-label">Orbit</p>
+              <img data-tpl="frames/populations/orbit_{i}.png"
+                   src="frames/populations/orbit_000.png"
+                   alt="TODO: describe the orbit panel for screen readers">
+              <figcaption class="todo">Small caption for the orbit panel.</figcaption>
+            </figure>
+            <figure>
+              <p class="panel-label">Cluster</p>
+              <img data-tpl="frames/populations/cluster_{i}.png"
+                   src="frames/populations/cluster_000.png"
+                   alt="TODO: describe the cluster panel for screen readers">
+              <figcaption class="todo">Small caption for the cluster panel.</figcaption>
+            </figure>
+          </div>
+          <div class="anim-controls">
+            <input type="range" min="0" max="15" value="0" step="1" aria-label="Animation frame">
+            <span class="anim-count" data-count>1 / 16</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 4 — EXPLANATION
+     ================================================================== -->
+<section class="band" aria-labelledby="s4">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="s4">04 · Why it happens</p>
+    <h2 class="todo">Explanation</h2>
+
+    <p class="todo">
+      Paragraph explaining how this behaviour is connected to the properties of the
+      orbits — the mechanism, in plain terms.
+    </p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 5 — EXPLORER (the viewer)
+     ================================================================== -->
+<section class="band" aria-labelledby="s5">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="s5">05 · Explore</p>
+    <h2>Pick a cluster. Watch its tails.</h2>
+    <p class="todo">
+      Paragraph explaining the viewer: what the reader is looking at and what to try
+      first. Name the default cluster explicitly.
+    </p>
+  </div>
+
+  <div class="col viewer-wrap">
+    <!-- Absolute URL works both in local preview and once deployed.
+         Do NOT add loading="lazy": a canvas/WebGL app that measures its
+         container at startup will size itself to zero while off-screen. -->
+    <iframe class="viewer-frame"
+            data-viewer
+            src="https://stream-gallery.pages.dev/"
+            title="Interactive viewer: simulated tidal tails and cluster orbits"
+            allow="fullscreen"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <p class="viewer-note">
+      <span>Drag to rotate · click a cluster to load its orbit</span>
+      <a data-viewer href="https://stream-gallery.pages.dev/" target="_blank" rel="noopener">Open full screen ↗</a>
+    </p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 6 — CONCLUSIONS
+     ================================================================== -->
+<section class="band" aria-labelledby="s6">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="s6">06 · Conclusions</p>
+    <h2 class="todo">Conclusions</h2>
+
+    <p class="todo">
+      Paragraph with the conclusions and why they are useful — what reading the tails
+      lets you infer about the Galaxy that is otherwise hard to measure.
+    </p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 7 — METHODS AND LIMITATIONS
+     Deliberately quieter style: surface boxes instead of open text.
+     ================================================================== -->
+<section class="band" aria-labelledby="s7">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="s7">07 · Fine print</p>
+    <h2>Methods and limitations</h2>
+
+    <div class="caveats">
+      <h3>How it was done</h3>
+      <p class="todo">
+        Compressed method: what was simulated, what was varied, what was held fixed.
+        The arXiv link carries anyone who wants the real thing.
+      </p>
+    </div>
+
+    <div class="caveats">
+      <h3>Where the result stops</h3>
+      <ul class="todo">
+        <li>The assumption you'd most want to relax, and what it would take.</li>
+        <li>What the current data can and cannot distinguish.</li>
+        <li>The next test that would actually change your mind.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     FOOTER
+     ================================================================== -->
+<footer>
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow">Read further</p>
+    <ul class="links">
+      <li><a id="paper" href="TODO-arxiv-url">The paper (arXiv preprint)</a></li>
+      <li><a id="code" href="TODO-repo-url">Simulation and analysis code</a></li>
+      <li><a href="TODO-poster.pdf">Conference poster (PDF)</a></li>
+      <li><a data-viewer href="https://stream-gallery.pages.dev/">The viewer on its own</a></li>
+    </ul>
+    <p style="font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-top:2.5rem">
+      Anna Parul · CNES Postdoctoral Fellow, LIRA / Observatoire de Paris
+    </p>
+  </div>
+</footer>
+
+<script>
+  // Point every [data-viewer] element at VIEWER_URL. The values written in the
+  // markup are correct on their own, so the page still works with JS disabled.
+  (function () {
+    if (typeof VIEWER_URL !== 'string' || !VIEWER_URL) return;
+    document.querySelectorAll('[data-viewer]').forEach(function (el) {
+      if (el.tagName === 'IFRAME') { el.src = VIEWER_URL; } else { el.href = VIEWER_URL; }
+    });
+  })();
+</script>
+
+<script>
+  // Scroll reveal — one effect, applied once, disabled under reduced motion.
+  (function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var targets = document.querySelectorAll('.band, .hero');
+    if (reduce || !('IntersectionObserver' in window)) return;
+    targets.forEach(function (el) { el.classList.add('rise'); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    targets.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+
+<script>
+  // =====================================================================
+  // FRAME ANIMATIONS
+  //
+  // Each .anim block declares its sequences with data attributes:
+  //   data-frames  number of frames (same for every panel in the block)
+  //   data-pad     zero-padding of the frame index in filenames (default 3)
+  //   data-ar      aspect ratio of the images, e.g. "1/1" or "16/9"
+  // and each <img> inside carries data-tpl, a path template where {i}
+  // is replaced by the padded frame index:
+  //   frames/evolution/orbit_{i}.png  ->  frames/evolution/orbit_000.png …
+  //
+  // Wide screens + motion allowed  -> scroll-scrubbed (sticky stage, the
+  //                                    page scroll advances the frames)
+  // Phones / reduced motion / noJS -> in-flow figure with a range slider
+  //
+  // Missing files are replaced by generated placeholders that show the
+  // frame number and the exact path the page tried to load.
+  // =====================================================================
+  (function () {
+    var VH_PER_FRAME = 30;           // scroll track length per frame, in vh
+    var TRACK_MIN_VH = 140;
+    var TRACK_MAX_VH = 500;
+
+    function placeholderSrc(k, total, path, arW, arH) {
+      var w = 800, h = Math.round(800 * arH / arW);
+      var svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '">' +
+        '<rect width="100%" height="100%" fill="#13131b"/>' +
+        '<rect x="4" y="4" width="' + (w - 8) + '" height="' + (h - 8) + '" fill="none" stroke="#8F8C9C" stroke-dasharray="10 8" stroke-width="2"/>' +
+        '<text x="50%" y="42%" fill="#E6E4EC" font-family="monospace" font-size="44" text-anchor="middle">frame ' + (k + 1) + ' / ' + total + '</text>' +
+        '<text x="50%" y="54%" fill="#8F8C9C" font-family="monospace" font-size="20" text-anchor="middle">expected file:</text>' +
+        '<text x="50%" y="61%" fill="#FFB454" font-family="monospace" font-size="20" text-anchor="middle">' + path + '</text>' +
+        '</svg>';
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function initAnim(root) {
+      var frames = parseInt(root.dataset.frames, 10) || 1;
+      var pad = parseInt(root.dataset.pad, 10); if (isNaN(pad)) pad = 3;
+      var ar = (root.dataset.ar || '1/1').split('/');
+      var arW = parseFloat(ar[0]) || 1, arH = parseFloat(ar[1]) || 1;
+      root.style.setProperty('--ar', arW + '/' + arH);
+
+      var imgs = Array.prototype.slice.call(root.querySelectorAll('img[data-tpl]'));
+      var range = root.querySelector('input[type="range"]');
+      var count = root.querySelector('[data-count]');
+      var track = root.querySelector('.anim-track');
+      if (range) { range.min = 0; range.max = frames - 1; range.value = 0; }
+
+      function pathFor(tpl, k) {
+        return tpl.replace('{i}', String(k).padStart(pad, '0'));
+      }
+
+      // Resolved sources: real file if it loads, generated placeholder if not.
+      var cur = 0;
+      var resolved = imgs.map(function (img) {
+        var tpl = img.getAttribute('data-tpl');
+        return Array.from({ length: frames }, function (_, k) { return pathFor(tpl, k); });
+      });
+      imgs.forEach(function (img, i) {
+        var tpl = img.getAttribute('data-tpl');
+        for (var k = 0; k < frames; k++) {
+          (function (k) {
+            var probe = new Image();
+            probe.onerror = function () {
+              resolved[i][k] = placeholderSrc(k, frames, pathFor(tpl, k), arW, arH);
+              if (k === cur) apply();
+            };
+            probe.src = pathFor(tpl, k);
+          })(k);
+        }
+      });
+
+      function apply() {
+        imgs.forEach(function (img, i) { img.src = resolved[i][cur]; });
+        if (range) range.value = cur;
+        if (count) count.textContent = (cur + 1) + ' / ' + frames;
+      }
+
+      function setFrame(k) {
+        k = Math.max(0, Math.min(frames - 1, k));
+        if (k === cur) return;
+        cur = k;
+        apply();
+      }
+
+      if (range) {
+        range.addEventListener('input', function () { setFrame(parseInt(range.value, 10) || 0); });
+      }
+
+      function setMode(scrub) {
+        var on = scrub && frames > 1;
+        root.classList.toggle('scrub', on);
+        track.style.height = on
+          ? Math.min(Math.max(frames * VH_PER_FRAME, TRACK_MIN_VH), TRACK_MAX_VH) + 'vh'
+          : '';
+      }
+
+      function onScroll() {
+        if (!root.classList.contains('scrub')) return;
+        var rect = track.getBoundingClientRect();
+        var total = rect.height - window.innerHeight;
+        if (total <= 0) return;
+        var p = Math.min(1, Math.max(0, -rect.top / total));
+        setFrame(Math.round(p * (frames - 1)));
+      }
+
+      apply();
+      return { setMode: setMode, onScroll: onScroll };
+    }
+
+    var anims = Array.prototype.map.call(document.querySelectorAll('.anim'), initAnim);
+    if (!anims.length) return;
+
+    // One rAF-throttled scroll listener drives every scrubbed animation.
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        anims.forEach(function (a) { a.onScroll(); });
+        ticking = false;
+      });
+    }, { passive: true });
+
+    // Scroll-scrub only on wide screens with motion allowed.
+    var mqWide = window.matchMedia('(min-width: 760px)');
+    var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function updateModes() {
+      var scrub = mqWide.matches && !mqReduce.matches;
+      anims.forEach(function (a) { a.setMode(scrub); });
+    }
+    [mqWide, mqReduce].forEach(function (mq) {
+      if (mq.addEventListener) mq.addEventListener('change', updateModes);
+      else if (mq.addListener) mq.addListener(updateModes);
+    });
+    updateModes();
+  })();
+</script>
+
+</body>
+</html>

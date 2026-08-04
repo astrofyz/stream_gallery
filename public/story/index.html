@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+
+<!-- TODO: fill these in — they control link previews when you send the URL -->
+<title>How a rotating bar leaves its mark on star clusters</title>
+<meta name="description" content="TODO: one sentence, the finding, plain language.">
+<meta property="og:title" content="TODO: same as title">
+<meta property="og:description" content="TODO: same as description">
+<meta property="og:type" content="article">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* Palette — base tones taken from the viewer so the two pages read as one site.
+       The two accents are not decorative: amber marks the leading tail,
+       ice-blue the trailing tail. Use them that way consistently, including in charts. */
+    --void:    #0a0a0f;
+    --surface: #13131b;
+    --edge:    rgba(230,228,236,0.10);
+    --lead:    #FFB454;
+    --trail:   #6EC5E9;
+    --ink:     #E6E4EC;
+    --muted:   #8F8C9C;
+
+    --measure: 34rem;      /* reading column */
+    --wide:    64rem;      /* figures and viewer */
+    --display: "Fraunces", Georgia, serif;
+    --body:    "Source Sans 3", system-ui, sans-serif;
+    --mono:    "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:var(--void);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:1.0625rem;
+    line-height:1.72;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---- layout primitives ---------------------------------------------- */
+  .col{ width:min(100% - 2.5rem, var(--measure)); margin-inline:auto; }
+  .col-wide{ width:min(100% - 2.5rem, var(--wide)); margin-inline:auto; }
+
+  /* ---- the signature device -------------------------------------------
+     Two hairlines of unequal length: the tails a dissolving cluster grows
+     are not symmetric, and neither is this rule. It separates every section. */
+  .tails{ display:flex; gap:.5rem; align-items:center; margin:0 0 1.75rem; }
+  .tails i{ display:block; height:2px; border-radius:2px; }
+  .tails i:first-child{ width:5.5rem; background:var(--lead); }
+  .tails i:last-child{  width:2rem;   background:var(--trail); opacity:.8; }
+
+  /* ---- type ------------------------------------------------------------ */
+  .eyebrow{
+    font-family:var(--mono); font-size:.72rem; font-weight:500;
+    letter-spacing:.18em; text-transform:uppercase; color:var(--muted);
+    margin:0 0 1rem;
+  }
+
+  h1{
+    font-family:var(--display);
+    font-weight:300;
+    font-size:clamp(2.3rem, 6vw, 4rem);
+    line-height:1.06;
+    letter-spacing:-0.02em;
+    margin:0 0 1.25rem;
+    font-variation-settings:"SOFT" 0, "WONK" 1;
+  }
+
+  h2{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(1.55rem, 3.4vw, 2.1rem);
+    line-height:1.2;
+    letter-spacing:-0.015em;
+    margin:0 0 1rem;
+  }
+
+  h3{
+    font-family:var(--body); font-weight:600; font-size:1.0625rem;
+    letter-spacing:.01em; margin:2rem 0 .5rem;
+  }
+
+  p{ margin:0 0 1.15rem; }
+
+  .standfirst{
+    font-size:1.2rem; line-height:1.6; color:var(--muted);
+    max-width:30rem; margin-bottom:2rem;
+  }
+
+  strong{ font-weight:600; color:#fff; }
+
+  a{ color:var(--trail); text-underline-offset:.18em; text-decoration-thickness:1px; }
+  a:hover{ color:var(--lead); }
+  :focus-visible{ outline:2px solid var(--lead); outline-offset:3px; border-radius:2px; }
+
+  /* ---- sections -------------------------------------------------------- */
+  .hero{ padding:clamp(4rem, 12vh, 8rem) 0 2.5rem; }
+
+  .byline{
+    font-family:var(--mono); font-size:.78rem; color:var(--muted);
+    display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; align-items:center;
+    padding-top:1.5rem; border-top:1px solid var(--edge);
+  }
+  .byline a{ color:var(--ink); text-decoration:none; border-bottom:1px solid var(--edge); }
+  .byline a:hover{ color:var(--lead); border-color:var(--lead); }
+
+  .band{ padding:clamp(3rem, 8vh, 5.5rem) 0; }
+
+  /* ---- the viewer ------------------------------------------------------ */
+  .viewer-wrap{ margin-inline:auto; }
+  .viewer-frame{
+    width:80%; height:min(78vh, 640px); min-height:440px;
+    border:1px solid var(--edge); border-radius:10px;
+    background:var(--void); display:block; color-scheme:dark;
+  }
+  .viewer-note{
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem 1.5rem;
+    font-family:var(--mono); font-size:.75rem; color:var(--muted);
+    margin-top:.85rem;
+  }
+  @media (max-width:640px){
+    .viewer-frame{ height:66vh; }
+  }
+
+  /* ---- figures --------------------------------------------------------- */
+  figure{ margin:2.5rem 0; }
+  figure img{ width:100%; height:auto; display:block; border-radius:8px; border:1px solid var(--edge); }
+  figcaption{
+    font-family:var(--mono); font-size:.75rem; line-height:1.6;
+    color:var(--muted); margin-top:.75rem;
+  }
+
+  /* legend chips — reuse the same two colours the tails are drawn in */
+  .key{ display:flex; gap:1.25rem; font-family:var(--mono); font-size:.75rem; color:var(--muted); margin-top:.5rem; }
+  .key span{ display:flex; align-items:center; gap:.45rem; }
+  .key b{ width:.7rem; height:.7rem; border-radius:2px; display:block; }
+
+  /* ---- pull quote / key finding ---------------------------------------- */
+  .finding{
+    font-family:var(--display); font-weight:300;
+    font-size:clamp(1.35rem, 3vw, 1.75rem); line-height:1.35;
+    color:#fff; border-left:2px solid var(--lead);
+    padding-left:1.5rem; margin:2.5rem 0;
+  }
+
+  /* ---- caveats --------------------------------------------------------- */
+  .caveats{
+    background:var(--surface); border:1px solid var(--edge);
+    border-radius:10px; padding:1.75rem 1.75rem .5rem;
+  }
+  .caveats ul{ margin:0 0 1.25rem; padding-left:1.1rem; }
+  .caveats li{ margin-bottom:.6rem; }
+
+  /* ---- footer ---------------------------------------------------------- */
+  footer{ padding:4rem 0 5rem; border-top:1px solid var(--edge); margin-top:4rem; }
+  .links{ list-style:none; padding:0; margin:0; display:grid; gap:.85rem; }
+  .links a{ font-family:var(--mono); font-size:.85rem; text-decoration:none; color:var(--ink); }
+  .links a::before{ content:"→ "; color:var(--muted); }
+  .links a:hover{ color:var(--lead); }
+
+  /* ---- editing aid — DELETE .todo RULES AND MARKUP BEFORE PUBLISHING ---- */
+  .todo{ color:var(--lead); border-bottom:1px dashed var(--lead); }
+
+  /* ---- motion ---------------------------------------------------------- */
+  .rise{ opacity:0; transform:translateY(12px); transition:opacity .6s ease, transform .6s ease; }
+  .rise.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion:reduce){
+    html{ scroll-behavior:auto; }
+    .rise{ opacity:1; transform:none; transition:none; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- =====================================================================
+     CONFIG — the one place to change the viewer address.
+     Set it to the deployed viewer URL. Everything on the page that points
+     at the viewer reads from here.
+     ================================================================== -->
+<script>
+  var VIEWER_URL = "https://stream-gallery.pages.dev/";
+</script>
+
+<!-- =====================================================================
+     HERO — lead with the finding, not the background.
+     Target: headline under 12 words, standfirst one sentence.
+     ================================================================== -->
+<header class="hero">
+  <div class="col">
+    <!-- <p class="eyebrow">Open clusters cdot Galactic dynamics</p> -->
+    <h1><span class="todo">Disrupting star clusters help to reveal the speed of Galactic bar</span></h1>
+    <p class="standfirst todo">
+      Simulated star clusters show that orientation of their tidal tails 
+      reacts to the parameters of the bar in the center of the Galaxy.
+    </p>
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="byline">
+      <span>Anna Parul · Observatoire de Paris</span>
+      <a href="#paper">Read the paper</a>
+      <a href="#code">Code</a>
+    </p>
+  </div>
+</header>
+
+<!-- =====================================================================
+     VIEWER — high on the page on purpose. The reader should be able to
+     touch the thing before being told how it works.
+     This page lives at /story/ (via public/); the viewer stays at the site root.
+     ================================================================== -->
+<section class="band" aria-labelledby="explore">
+  <div class="col">
+    <p class="eyebrow" id="explore">Explore the simulations</p>
+    <h2>Pick a cluster. Watch its tails.</h2>
+    <p class="todo">
+      Two or three sentences telling the reader what they are looking at and what to try
+      first — e.g. "start with the default cluster, then switch the bar pattern speed and
+      watch the tails change shape." Name the default cluster explicitly.
+    </p>
+  </div>
+
+  <div class="col viewer-wrap">
+    <!-- Absolute URL works both in local preview and once deployed.
+         Do NOT add loading="lazy": a canvas/WebGL app that measures its
+         container at startup will size itself to zero while off-screen. -->
+    <iframe class="viewer-frame"
+            data-viewer
+            src="https://stream-gallery.pages.dev/"
+            title="Interactive viewer: simulated tidal tails and cluster orbits"
+            allow="fullscreen"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <p class="viewer-note">
+      <span>Drag to rotate · click a cluster to load its orbit</span>
+      <a data-viewer href="https://stream-gallery.pages.dev/" target="_blank" rel="noopener">Open full screen ↗</a>
+    </p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     THE PUZZLE — why this is a question at all. No jargon in the first
+     paragraph. Assume a smart reader with no astronomy.
+     ================================================================== -->
+<section class="band" aria-labelledby="puzzle">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="puzzle">The puzzle</p>
+    <h2>Star clusters don't dissolve neatly</h2>
+    <p class="todo">
+      What an open cluster is, in one plain sentence. Then: as it orbits the Galaxy it
+      loses stars, which trail behind and run ahead of it in two tails.
+    </p>
+    <p class="todo">
+      Then the complication — the Milky Way's bar is not a static piece of scenery, it
+      rotates, and that rotation reaches the tails. Say why anyone should care: what does
+      reading the tails let you infer about the Galaxy that's otherwise hard to measure?
+    </p>
+
+    <figure>
+      <!-- Reuse a figure from the paper or poster. Static image is fine and fast. -->
+      <img src="/figures/TODO-schematic.png" alt="TODO: describe what the figure shows, for screen readers">
+      <figcaption class="todo">Caption states the takeaway, not the contents. Not "positions of stars" but what the reader should notice.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- =====================================================================
+     METHOD — compressed. Three or four paragraphs, no equations.
+     The arXiv link carries anyone who wants the real thing.
+     ================================================================== -->
+<section class="band" aria-labelledby="method">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="method">How we tested it</p>
+    <h2>Fifteen hundred orbits, eight versions of the Galaxy</h2>
+    <p class="todo">
+      The design in plain terms: you can't rerun the Milky Way, so you simulate many
+      clusters under a set of bar configurations and look for a signature that survives.
+      Say what you varied and what you held fixed — that's the part a quantitative
+      reader will respect.
+    </p>
+    <p class="todo">
+      One paragraph on how a tail's shape gets turned into a number. This is where you
+      show measurement discipline without the machinery.
+    </p>
+
+    <h3>What the comparison controls for</h3>
+    <p class="todo">
+      Brief. Reviewers reading this for a data role are looking for whether you know
+      what could have produced a false signal.
+    </p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     RESULT
+     ================================================================== -->
+<section class="band" aria-labelledby="result">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="result">What came out</p>
+    <h2 class="todo">A short declarative headline stating the result</h2>
+
+    <p class="finding todo">
+      The single sentence you would want quoted. Concrete, with the number in it.
+    </p>
+
+    <p class="todo">Unpack the finding — what varies with what, and how strongly.</p>
+  </div>
+
+  <div class="col-wide">
+    <figure>
+      <!-- Static export from matplotlib. Save as SVG with a transparent
+           background and light axes so it sits on the page, not in a white box.
+           Leading slash = from the site root, i.e. public/figures/ in the project.
+           Keep the tail colours consistent with the rest of the site. -->
+      <img src="/figures/TODO-result.svg" alt="TODO: describe the trend for screen readers">
+      <div class="key">
+        <span><b style="background:var(--lead)"></b> Leading tail</span>
+        <span><b style="background:var(--trail)"></b> Trailing tail</span>
+      </div>
+      <figcaption class="todo">Caption states the takeaway.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- =====================================================================
+     LIMITS — do not skip this. For this audience it reads as credibility,
+     not weakness.
+     ================================================================== -->
+<section class="band" aria-labelledby="limits">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="limits">What this doesn't settle</p>
+    <h2>Where the result stops</h2>
+    <div class="caveats">
+      <ul class="todo">
+        <li>The assumption you'd most want to relax, and what it would take.</li>
+        <li>What the current data can and cannot distinguish.</li>
+        <li>The next test that would actually change your mind.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     FOOTER
+     ================================================================== -->
+<footer>
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow">Read further</p>
+    <ul class="links">
+      <li><a id="paper" href="TODO-arxiv-url">The paper (arXiv preprint)</a></li>
+      <li><a id="code" href="TODO-repo-url">Simulation and analysis code</a></li>
+      <li><a href="TODO-poster.pdf">Conference poster (PDF)</a></li>
+      <li><a data-viewer href="https://stream-gallery.pages.dev/">The viewer on its own</a></li>
+    </ul>
+    <p style="font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-top:2.5rem">
+      Anna Parul · CNES Postdoctoral Fellow, LIRA / Observatoire de Paris
+    </p>
+  </div>
+</footer>
+
+<script>
+  // Point every [data-viewer] element at VIEWER_URL. The values written in the
+  // markup are correct on their own, so the page still works with JS disabled.
+  (function () {
+    if (typeof VIEWER_URL !== 'string' || !VIEWER_URL) return;
+    document.querySelectorAll('[data-viewer]').forEach(function (el) {
+      if (el.tagName === 'IFRAME') { el.src = VIEWER_URL; } else { el.href = VIEWER_URL; }
+    });
+  })();
+</script>
+
+<script>
+  // Scroll reveal — one effect, applied once, disabled under reduced motion.
+  (function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var targets = document.querySelectorAll('.band, .hero');
+    if (reduce || !('IntersectionObserver' in window)) return;
+    targets.forEach(function (el) { el.classList.add('rise'); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    targets.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+
+
+</body>
+</html>
