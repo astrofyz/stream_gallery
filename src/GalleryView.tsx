@@ -30,6 +30,7 @@ type Props = {
   catalogRow: CatalogRow | undefined;
   runList: ManifestRun[];
   initialSelected: Set<string>;
+  onLoadAnother: () => void;
 };
 
 export default function GalleryView({
@@ -37,6 +38,7 @@ export default function GalleryView({
   catalogRow,
   runList,
   initialSelected,
+  onLoadAnother,
 }: Props) {
   const [viewMode, setViewMode] = useState<ViewMode>("stream");
   const [showEscapeTime, setShowEscapeTime] = useState(false);
@@ -175,6 +177,29 @@ export default function GalleryView({
 
   return (
     <div className="gallery">
+      <button
+        type="button"
+        className="load-another-btn"
+        onClick={onLoadAnother}
+        aria-label="Load another cluster"
+      >
+        <svg
+          className="load-another-btn__icon"
+          viewBox="0 0 16 16"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" />
+          <path d="M13.7 1.6v3h-3" />
+        </svg>
+        <span className="load-another-btn__label">Load another</span>
+      </button>
       <header className="gallery-meta">
         <h1 className="gallery-meta__name">{formatClusterName(cluster)}</h1>
         {age && <p className="gallery-meta__age">{age}</p>}
