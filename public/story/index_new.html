@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 
-<!-- TODO: fill these in — they control link previews when you send the URL -->
-<title>How a rotating bar leaves its mark on star clusters</title>
-<meta name="description" content="TODO: one sentence, the finding, plain language.">
-<meta property="og:title" content="TODO: same as title">
-<meta property="og:description" content="TODO: same as description">
+<title>Open clusters wiggle their tails</title>
+<meta name="description" content="Simulations of star cluster evolution show that the orientation of their tidal tails can be used to constrain the speed of the Galactic bar.">
+<meta property="og:title" content="Open clusters wiggle their tails">
+<meta property="og:description" content="Simulations of star cluster evolution show that the orientation of their tidal tails can be used to constrain the speed of the Galactic bar.">
 <meta property="og:type" content="article">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -120,10 +119,12 @@
 
   .band{ padding:clamp(3rem, 8vh, 5.5rem) 0; }
 
-  /* ---- the viewer ------------------------------------------------------ */
-  .viewer-wrap{ margin-inline:auto; }
+  /* ---- the viewer ------------------------------------------------------
+     The viewer reads best in portrait, so it is capped at the reading
+     measure instead of spanning the wide column. */
+  .viewer-wrap{ max-width:var(--measure); margin-inline:auto; }
   .viewer-frame{
-    width:80%; height:min(78vh, 640px); min-height:440px;
+    width:100%; height:min(82vh, 700px); min-height:440px;
     border:1px solid var(--edge); border-radius:10px;
     background:var(--void); display:block; color-scheme:dark;
   }
@@ -174,11 +175,6 @@
   .links a::before{ content:"→ "; color:var(--muted); }
   .links a:hover{ color:var(--lead); }
 
-  /* ---- editing aid — DELETE .todo RULES AND MARKUP BEFORE PUBLISHING ---- */
-  .todo{ color:var(--lead); border-bottom:1px dashed var(--lead); }
-  figcaption.todo, .caveats .todo{ border-bottom:0; }
-  figcaption.todo::before{ content:"TODO · "; }
-
   /* =======================================================================
      FRAME ANIMATIONS
      Each .anim block is a synced set of image sequences (panels).
@@ -192,21 +188,39 @@
     display:grid; gap:1rem; grid-template-columns:1fr; align-items:start;
   }
   @media (min-width:760px){
-    /* --cols is set inline on .anim-panels: 1 for solo, 2 for pairs */
-    .anim-panels{ grid-template-columns:repeat(var(--cols,1), 1fr); }
+    /* --cols is set inline on .anim-panels: 1 for solo, 2 for pairs.
+       Columns are capped at half the wide measure, so a solo panel gets
+       the same width as one panel of a pair — every panel on the page
+       lines up. */
+    .anim-panels{
+      grid-template-columns:repeat(var(--cols,1), minmax(0, 31.5rem));
+      justify-content:center;
+    }
   }
 
   .anim figure{ margin:0; }
+  /* Images keep their intrinsic aspect ratio (width/height attributes in the
+     markup), so nothing gets cropped by the frame border. */
   .anim img{
     width:100%; height:auto; display:block;
-    aspect-ratio:var(--ar);
-    object-fit:cover;
     border-radius:8px; border:1px solid var(--edge);
     background:var(--surface);
   }
-  .anim .panel-label{
+  .panel-label{
     font-family:var(--mono); font-size:.72rem; letter-spacing:.14em;
     text-transform:uppercase; color:var(--muted); margin:0 0 .5rem;
+  }
+
+  /* ---- static side-by-side panels: same geometry as .anim, no slider ---- */
+  .figure-pair{ display:grid; gap:1rem; grid-template-columns:1fr; align-items:start; margin:2.5rem 0; }
+  @media (min-width:760px){
+    .figure-pair{ grid-template-columns:repeat(2, minmax(0, 31.5rem)); justify-content:center; }
+  }
+  .figure-pair figure{ margin:0; }
+  .figure-pair img{
+    width:100%; height:auto; display:block;
+    border-radius:8px; border:1px solid var(--edge);
+    background:var(--surface);
   }
 
   .anim-controls{
@@ -216,10 +230,16 @@
   .anim-controls input[type="range"]{ flex:1; accent-color:var(--lead); min-width:0; }
   .anim-count{ white-space:nowrap; min-width:4.5rem; text-align:right; }
 
-  /* scrub mode: track goes tall, stage sticks near the top of the viewport */
+  /* scrub mode: track goes tall, stage sticks and centers in the viewport */
   .anim.scrub .anim-stage{
-    position:sticky; top:clamp(1rem, 6vh, 3.5rem);
-    padding-bottom:1rem;
+    position:sticky; top:0;
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding-block:1rem;
+  }
+  /* keep tall panels from overflowing the centered stage on short screens */
+  .anim.scrub .anim-panels img{
+    width:auto; max-width:100%; max-height:70vh; margin-inline:auto;
   }
   .anim.scrub .anim-controls input[type="range"]{ pointer-events:none; opacity:.6; }
 
@@ -249,16 +269,17 @@
      ================================================================== -->
 <header class="hero">
   <div class="col">
-    <p class="byline byline--top">
-      <span>Anna Parul · Observatoire de Paris</span>
-      <a href="#paper">Read the paper</a>
-      <a href="#code">Code</a>
+    <!-- <p class="byline byline--top"> -->
+      <!-- <span>Anna Parul </span> -->
+      <!-- <a href="https://arxiv.org/abs/2606.06248">Read the paper</a> -->
+      <!-- <a href="#code">Code</a> -->
+    <!-- </p> -->
+    <h1>Disrupting star clusters reveal the inner part of the Galaxy</h1>
+    <p class="standfirst">
+      Simulations of star cluster evolution show that orientation of their tidal tails can 
+      be used to constrain the speed of the Galactic bar.
     </p>
-    <h1><span class="todo">Title of the story goes here</span></h1>
-    <p class="standfirst todo">
-      Short explanation: one or two sentences, the finding in plain language.
-    </p>
-    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <!-- <div class="tails" aria-hidden="true"><i></i><i></i></div> -->
   </div>
 </header>
 
@@ -267,211 +288,173 @@
      ================================================================== -->
 <section class="band" aria-labelledby="s1">
   <div class="col">
-    <div class="tails" aria-hidden="true"><i></i><i></i></div>
-    <p class="eyebrow" id="s1">01 · The problem</p>
-    <h2 class="todo">Introduction of the problem</h2>
+    <!-- <div class="tails" aria-hidden="true"><i></i><i></i></div> -->
+    <p class="eyebrow" id="s1">01 · The Galaxy and its inhabitants</p>
+    <h2>Meet the Milky Way</h2>
 
-    <p class="todo">
-      Paragraph introducing the Galaxy: what the Milky Way looks like, that it has a
-      rotating bar in the middle. Plain language, no jargon.
+    <p>
+      This is our Galaxy, the Milky Way, as viewed by the <a href="https://www.esa.int/Science_Exploration/Space_Science/Gaia">Gaia satellite</a>.  
+      The majority of stars are located in a disk-like structure. 
+      When we look at other galaxies, we see that disk galaxies could be very complicated, revealing the presence of thicker or thinner disks, 
+      numerous spiral arms, rings, and bars -- bright elongated structures in the center of the galaxy. 
     </p>
 
     <figure>
       <!-- Static image of the Galaxy. Drop the file at public/story/figures/galaxy.png -->
-      <img src="figures/galaxy.png" alt="TODO: describe the Galaxy image for screen readers">
-      <figcaption class="todo">Small caption for the Galaxy image.</figcaption>
-    </figure>
+      <img src="figures/galaxy.png" width="1280" height="806" alt="Gaia's all-sky view of our Milky Way Galaxy and neighbouring galaxies">
+      <figcaption>Gaia's all-sky view of our Milky Way Galaxy and neighbouring galaxies (Copyright: ESA/Gaia/DPAC)</figcaption>
+      <!-- https://www.eso.org/public/france/images/ESA_Gaia_DR2_AllSky_Brightness_Colour_black_bg_8k/?lang -->
+    </figure>  
 
-    <p class="todo">
-      Paragraph introducing open clusters: what they are, where they live in the
-      Galaxy, why they are interesting.
+    <p>
+      We have to study our Galaxy from inside, relying on the positions and motions of almost two billions of stars. 
+      We think, that for an observer far far away, 
+      our Galaxy would look like this: a disk with a bar in the center and several spiral arms. 
     </p>
 
-    <!-- Zoom from the Galaxy image into an open cluster.
-         Single-panel frame sequence: frames/intro-zoom/zoom_000.png … zoom_00N.png
-         With data-frames="1" it behaves as a plain static image. -->
-    <div class="anim" data-frames="8" data-pad="3" data-ar="1/1">
-      <div class="anim-track">
-        <div class="anim-stage">
-          <div class="anim-panels" style="--cols:1">
-            <figure>
-              <p class="panel-label">Zoom into the cluster</p>
-              <img data-tpl="frames/intro-zoom/zoom_{i}.png"
-                   src="frames/intro-zoom/zoom_000.png"
-                   alt="TODO: describe the zoom sequence for screen readers">
-              <figcaption class="todo">Small caption for the cluster zoom.</figcaption>
-            </figure>
-          </div>
-          <div class="anim-controls">
-            <input type="range" min="0" max="7" value="0" step="1" aria-label="Animation frame">
-            <span class="anim-count" data-count>1 / 8</span>
+    <figure>
+      <!-- Static image of the Galaxy. Drop the file at public/story/figures/galaxy.png -->
+      <img src="figures/MilkyWay_faceon.png" width="1280" height="806" alt="Artistic impression of the face-on view of our Milky Way Galaxy">
+      <figcaption>A model image of what our Milky Way might look like face-on. (Copyright: ESA/Gaia/DPAC, Stefan Payne-Wardenaar)</figcaption>
+      <!-- https://www.esa.int/ESA_Multimedia/Images/2025/01/The_best_Milky_Way_map_by_Gaia -->
+    </figure>  
+
+    <p>
+      We still don't know exactly how large is the bar, how fast it is rotating, and how many spiral arms there are in the Milky Way. 
+      The picture above is just an artistic impression based on the current scientific results. 
+      To get a better understanding of the structure of the disk, we need to look closely at its inhabitants, such as open clusters.
+    </p>
+
+
+    <h2>What is an open cluster?</h2>
+
+    <p>
+      An <a href="https://en.wikipedia.org/wiki/Open_cluster">open cluster</a> is a loose group of stars that formed together from the same cloud of gas and remain bound by gravity.
+      They are relatively young, contain relatively modest number of stars, and live in the disk of the Galaxy.
+
+      A <a href="https://www.aanda.org/articles/aa/full_html/2024/06/aa48662-23/aa48662-23.html">recent study</a> has used machine learning 
+      to find thousands of open clusters in the disk of the Milky Way.
+    </p>
+
+    <p>
+      The gravitational pull of the Galaxy leads to the slow disruption of open clusters -- they lose stars as they orbit around the Galaxy, 
+      those stars slightly lag behind or overtake the main body of the cluster, forming two <strong>tidal tails</strong>, stretched roughly along the orbit.
+    </p>
+
+    <p>
+      Keep scrolling or use a slider to follow the evolution of a simulated cluster and formation of tidal tails as it orbits around the Galaxy if there were no bar inside.
+    </p>
+  </div>
+
+  <div class="col-wide">
+      <div class="anim" data-frames="112" data-pad="3" data-ar="2818/2657">
+        <div class="anim-track">
+          <div class="anim-stage">
+            <div class="anim-panels" style="--cols:2">
+              <figure>
+                <p class="panel-label">Orbit</p>
+                <img data-tpl="frames/evolution_nobar/orbit_{i}.png"
+                     src="frames/evolution_nobar/orbit_000.png"
+                     width="2818" height="2657"
+                     alt="The orbit of the cluster around the Galactic center (GC)">
+                <figcaption>The orbit of the cluster around the Galactic center (GC).</figcaption>
+              </figure>
+              <figure>
+                <p class="panel-label">Cluster</p>
+                <img data-tpl="frames/evolution_nobar/cluster_{i}.png"
+                     src="frames/evolution_nobar/cluster_000.png"
+                     width="2731" height="2629"
+                     alt="Zoomed-in view of the cluster losing stars to the tidal tails. Stars that have left earlier are yellow, later ones are purple.">
+                <figcaption>Zoomed-in view of the cluster losing stars to the tidal tails. Stars that have left earlier are yellow, later ones are purple.</figcaption>
+              </figure>
+            </div>
+            <div class="anim-controls">
+              <input type="range" min="0" max="111" value="0" step="1" aria-label="Animation frame">
+              <span class="anim-count" data-count>1 / 112</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
+
+  <div class="col">
+    <p>
+      How would the evolution of the same cluster look like if there was a bar in the center of the Galaxy? Keep scrolling or use a slider to find out!
+    </p>
   </div>
+
+  <div class="col-wide">
+      <div class="anim" data-frames="112" data-pad="3" data-ar="2818/2657">
+        <div class="anim-track">
+          <div class="anim-stage">
+            <div class="anim-panels" style="--cols:2">
+              <figure>
+                <p class="panel-label">Orbit</p>
+                <img data-tpl="frames/evolution_bar/orbit_{i}.png"
+                     src="frames/evolution_bar/orbit_000.png"
+                     width="2818" height="2657"
+                     alt="The orbit of the cluster around the Galactic center (GC)">
+                <figcaption>The orbit of the cluster around the Galactic center (GC).</figcaption>
+              </figure>
+              <figure>
+                <p class="panel-label">Cluster</p>
+                <img data-tpl="frames/evolution_bar/cluster_{i}.png"
+                     src="frames/evolution_bar/cluster_000.png"
+                     width="2731" height="2629"
+                     alt="Zoomed-in view of the cluster losing stars to the tidal tails. Stars that have left earlier are yellow, later ones are purple.">
+                <figcaption>Zoomed-in view of the cluster losing stars to the tidal tails. Stars that have left earlier are yellow, later ones are purple.</figcaption>
+              </figure>
+            </div>
+            <div class="anim-controls">
+              <input type="range" min="0" max="111" value="0" step="1" aria-label="Animation frame">
+              <span class="anim-count" data-count>1 / 112</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <div class="col">
+    <p>
+      Notice that the tails take different shapes during their evolution in the barred galaxy. 
+      Compare the final predicted orientation in the barred and non-barred simulations: this is the same cluster located at the same position, 
+      but its tidal tails are pointing in different directions!
+    </p>
+  </div>
+
+  <div class="col-wide">
+    <div class="figure-pair">
+      <figure>
+        <p class="panel-label">Without bar</p>
+        <img src="figures/nobar_cluster_111.png"
+             width="2731" height="2629"
+             alt="The final morphology of the tails in the non-barred simulation">
+        <figcaption>The final morphology of the tails in the non-barred simulation.</figcaption>
+      </figure>
+      <figure>
+        <p class="panel-label">With bar</p>
+        <img src="figures/bar_cluster_111.png"
+             width="2731" height="2629"
+             alt="The final morphology of the tails in the barred simulation">
+        <figcaption>The final morphology of the tails in the barred simulation.</figcaption>
+      </figure>
+    </div>
+  </div>
+
 </section>
 
 <!-- =====================================================================
-     SECTION 2 — EVOLUTION OF AN OPEN CLUSTER
+     SECTION 2 — EXPLORE (the viewer)
      ================================================================== -->
 <section class="band" aria-labelledby="s2">
   <div class="col">
     <div class="tails" aria-hidden="true"><i></i><i></i></div>
-    <p class="eyebrow" id="s2">02 · Evolution</p>
-    <h2 class="todo">Evolution of an open cluster</h2>
-
-    <p class="todo">
-      Paragraph explaining that a cluster loses stars as it orbits, and the escaped
-      stars form two tidal tails, one leading and one trailing.
-    </p>
-  </div>
-
-  <!-- Animation A: orbit | cluster, side by side on laptops, stacked on phones.
-       Frames: frames/evolution/orbit_000.png   … orbit_00N.png
-                frames/evolution/cluster_000.png … cluster_00N.png
-       Both sequences must have the same number of frames (data-frames). -->
-  <div class="col-wide">
-    <div class="anim" data-frames="16" data-pad="3" data-ar="1/1">
-      <div class="anim-track">
-        <div class="anim-stage">
-          <div class="anim-panels" style="--cols:2">
-            <figure>
-              <p class="panel-label">Orbit</p>
-              <img data-tpl="frames/evolution/orbit_{i}.png"
-                   src="frames/evolution/orbit_000.png"
-                   alt="TODO: describe the orbit panel for screen readers">
-              <figcaption class="todo">Small caption for the orbit panel.</figcaption>
-            </figure>
-            <figure>
-              <p class="panel-label">Cluster</p>
-              <img data-tpl="frames/evolution/cluster_{i}.png"
-                   src="frames/evolution/cluster_000.png"
-                   alt="TODO: describe the cluster panel for screen readers">
-              <figcaption class="todo">Small caption for the cluster panel.</figcaption>
-            </figure>
-          </div>
-          <div class="anim-controls">
-            <input type="range" min="0" max="15" value="0" step="1" aria-label="Animation frame">
-            <span class="anim-count" data-count>1 / 16</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col">
-    <p class="todo">
-      Paragraph explaining that the tidal tails look different in a barred potential —
-      what changes and what the reader should look for in the next animation.
-    </p>
-  </div>
-
-  <!-- Animation B: same layout, barred potential.
-       Frames: frames/barred/orbit_000.png + frames/barred/cluster_000.png, … -->
-  <div class="col-wide">
-    <div class="anim" data-frames="16" data-pad="3" data-ar="1/1">
-      <div class="anim-track">
-        <div class="anim-stage">
-          <div class="anim-panels" style="--cols:2">
-            <figure>
-              <p class="panel-label">Orbit</p>
-              <img data-tpl="frames/barred/orbit_{i}.png"
-                   src="frames/barred/orbit_000.png"
-                   alt="TODO: describe the orbit panel for screen readers">
-              <figcaption class="todo">Small caption for the orbit panel.</figcaption>
-            </figure>
-            <figure>
-              <p class="panel-label">Cluster</p>
-              <img data-tpl="frames/barred/cluster_{i}.png"
-                   src="frames/barred/cluster_000.png"
-                   alt="TODO: describe the cluster panel for screen readers">
-              <figcaption class="todo">Small caption for the cluster panel.</figcaption>
-            </figure>
-          </div>
-          <div class="anim-controls">
-            <input type="range" min="0" max="15" value="0" step="1" aria-label="Animation frame">
-            <span class="anim-count" data-count>1 / 16</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- =====================================================================
-     SECTION 3 — TRENDS IN POPULATIONS
-     ================================================================== -->
-<section class="band" aria-labelledby="s3">
-  <div class="col">
-    <div class="tails" aria-hidden="true"><i></i><i></i></div>
-    <p class="eyebrow" id="s3">03 · Populations</p>
-    <h2 class="todo">Trends in populations</h2>
-
-    <p class="todo">
-      Paragraph explaining that the interesting signal is not one cluster but the
-      behaviour of the whole population.
-    </p>
-  </div>
-
-  <!-- Animation C: frames/populations/orbit_000.png + frames/populations/cluster_000.png, … -->
-  <div class="col-wide">
-    <div class="anim" data-frames="16" data-pad="3" data-ar="1/1">
-      <div class="anim-track">
-        <div class="anim-stage">
-          <div class="anim-panels" style="--cols:2">
-            <figure>
-              <p class="panel-label">Orbit</p>
-              <img data-tpl="frames/populations/orbit_{i}.png"
-                   src="frames/populations/orbit_000.png"
-                   alt="TODO: describe the orbit panel for screen readers">
-              <figcaption class="todo">Small caption for the orbit panel.</figcaption>
-            </figure>
-            <figure>
-              <p class="panel-label">Cluster</p>
-              <img data-tpl="frames/populations/cluster_{i}.png"
-                   src="frames/populations/cluster_000.png"
-                   alt="TODO: describe the cluster panel for screen readers">
-              <figcaption class="todo">Small caption for the cluster panel.</figcaption>
-            </figure>
-          </div>
-          <div class="anim-controls">
-            <input type="range" min="0" max="15" value="0" step="1" aria-label="Animation frame">
-            <span class="anim-count" data-count>1 / 16</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- =====================================================================
-     SECTION 4 — EXPLANATION
-     ================================================================== -->
-<section class="band" aria-labelledby="s4">
-  <div class="col">
-    <div class="tails" aria-hidden="true"><i></i><i></i></div>
-    <p class="eyebrow" id="s4">04 · Why it happens</p>
-    <h2 class="todo">Explanation</h2>
-
-    <p class="todo">
-      Paragraph explaining how this behaviour is connected to the properties of the
-      orbits — the mechanism, in plain terms.
-    </p>
-  </div>
-</section>
-
-<!-- =====================================================================
-     SECTION 5 — EXPLORER (the viewer)
-     ================================================================== -->
-<section class="band" aria-labelledby="s5">
-  <div class="col">
-    <div class="tails" aria-hidden="true"><i></i><i></i></div>
-    <p class="eyebrow" id="s5">05 · Explore</p>
+    <p class="eyebrow" id="s2">02 · Explore</p>
     <h2>Pick a cluster. Watch its tails.</h2>
-    <p class="todo">
-      Paragraph explaining the viewer: what the reader is looking at and what to try
-      first. Name the default cluster explicitly.
+    <p>
+      Explore the interactive viewer to see how the tidal tails of different clusters look like in the barred and non-barred simulations 
+      with different speed of bar's rotation, indicated by different colors that could be selected on the left panel.
+      Refresh to see another cluster. Click on the orbit to see the trace of the cluster around the Galactic center.
     </p>
   </div>
 
@@ -486,52 +469,112 @@
             allow="fullscreen"
             referrerpolicy="no-referrer-when-downgrade"></iframe>
     <p class="viewer-note">
-      <span>Drag to rotate · click a cluster to load its orbit</span>
+      <span>Add explanations</span>
       <a data-viewer href="https://stream-gallery.pages.dev/" target="_blank" rel="noopener">Open full screen ↗</a>
     </p>
   </div>
 </section>
 
 <!-- =====================================================================
-     SECTION 6 — CONCLUSIONS
+     SECTION 3 — EXPLANATION
      ================================================================== -->
-<section class="band" aria-labelledby="s6">
+<section class="band" aria-labelledby="s3">
   <div class="col">
     <div class="tails" aria-hidden="true"><i></i><i></i></div>
-    <p class="eyebrow" id="s6">06 · Conclusions</p>
-    <h2 class="todo">Conclusions</h2>
+    <p class="eyebrow" id="s3">03 · Explanation</p>
+    <h2>Why the tails look different?</h2>
 
-    <p class="todo">
-      Paragraph with the conclusions and why they are useful — what reading the tails
-      lets you infer about the Galaxy that is otherwise hard to measure.
+    <p>
+      So why the tails of some clusters change their orientation and what the bar has to do with it?
+      Let's look at the whole population of open clusters in the disk. How much does the bar affect the orientation of the tails?
+      Below is the whole simulated population of open clusters, colored by how much their tails differ from the case of the galaxy without a bar.
+      Redder or bluer color indicate a more significant rotation clockwise or counterclockwise, respectively.
+      Neutral color means that the tails are pointing in the same direction in the non-barred and barred simulations.
+    </p>
+  </div>
+
+
+  <div class="col-wide">
+    <div class="anim" data-frames="8" data-pad="3" data-ar="2712/3122">
+      <div class="anim-track">
+        <div class="anim-stage">
+          <div class="anim-panels" style="--cols:1">
+            <figure>
+              <p class="panel-label">Population</p>
+              <img data-tpl="frames/populations/XY_all_clusters_{i}.png"
+                   src="frames/populations/XY_all_clusters_000.png"
+                   width="2712" height="3122"
+                   alt="All simulated clusters in the Galactic plane, colored by how much their tails differ from the case of the galaxy without a bar">
+              <figcaption>All simulated clusters in the Galactic plane, colored by how much their tails differ from the case of the galaxy without a bar.</figcaption>
+            </figure>
+          </div>
+          <div class="anim-controls">
+            <input type="range" min="0" max="7" value="0" step="1" aria-label="Animation frame">
+            <span class="anim-count" data-count>1 / 8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p>
+      Using the orbital frequency analysis, we found that clusters affected the most 
+      are those that are in resonance with the bar. That means, that 
+      the cluster encounters the bar always at the same phase of its orbit if seen from the bar reference frame. 
+      For example, the cluster can pass near the tip of the bar always when it is in its nearest approach to the galactic center. 
+      In fact, the mutual orientation of the bar and the orbit determines whether the orientation at the end of the simulation (present-day)
+      would be clockwise or counterclockwise.
     </p>
   </div>
 </section>
 
 <!-- =====================================================================
-     SECTION 7 — METHODS AND LIMITATIONS
+     SECTION 4 — CONCLUSIONS
+     ================================================================== -->
+<section class="band" aria-labelledby="s6">
+  <div class="col">
+    <div class="tails" aria-hidden="true"><i></i><i></i></div>
+    <p class="eyebrow" id="s6">04 · Conclusions</p>
+    <h2>Conclusions</h2>
+
+    <p>
+      This population-wide trend means that the orientation of the tails of open clusters is largely determined
+      by their orbital dynamics, and having the measurements of the tails across the disk, we can constrain the speed of the Galactic bar.
+      Using the simulation results, we can predict which clusters would be the most informative probes of the bar's rotation.
+      Next, we'll have to find those stars in the tails!
+    </p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 5 — METHODS AND LIMITATIONS
      Deliberately quieter style: surface boxes instead of open text.
      ================================================================== -->
 <section class="band" aria-labelledby="s7">
   <div class="col">
     <div class="tails" aria-hidden="true"><i></i><i></i></div>
-    <p class="eyebrow" id="s7">07 · Fine print</p>
+    <p class="eyebrow" id="s7">05 · Fine print</p>
     <h2>Methods and limitations</h2>
 
     <div class="caveats">
       <h3>How it was done</h3>
-      <p class="todo">
-        Compressed method: what was simulated, what was varied, what was held fixed.
-        The arXiv link carries anyone who wants the real thing.
+      <p>
+        I have started with the positions and velocities of open clusters in the Milky Way 
+        and simulated their orbits in the galactic potential with and without bar using the code <a href="https://tstrippy.readthedocs.io/en/latest/">tstrippy</a>.
+        I have used the code <a href="https://elpigraph-python.readthedocs.io/en/latest/">elpigraph</a> to analyze the orientation of the tails, and FFT to find orbital frequencies. 
+        The analysis was performed in python. 
       </p>
     </div>
 
     <div class="caveats">
-      <h3>Where the result stops</h3>
-      <ul class="todo">
-        <li>The assumption you'd most want to relax, and what it would take.</li>
-        <li>What the current data can and cannot distinguish.</li>
-        <li>The next test that would actually change your mind.</li>
+      <h3>Caveats</h3>
+      <ul>
+        <li>Those are idealistic simulations, which do not account for all the possible perturbations in the galactic disk, 
+          such as spiral arms or interactions with giant molecular clouds. 
+          The latter can completely destroy the tails as has been showed in the literature. We also did not vary the mass and the length of the bar. 
+          However this is the first step towards characterization of the response of the whole population of open clusters to the 
+        non-axisymmetric perturbations in the galactic disk.</li>
       </ul>
     </div>
   </div>
@@ -545,13 +588,13 @@
     <div class="tails" aria-hidden="true"><i></i><i></i></div>
     <p class="eyebrow">Read further</p>
     <ul class="links">
-      <li><a id="paper" href="TODO-arxiv-url">The paper (arXiv preprint)</a></li>
-      <li><a id="code" href="TODO-repo-url">Simulation and analysis code</a></li>
-      <li><a href="TODO-poster.pdf">Conference poster (PDF)</a></li>
-      <li><a data-viewer href="https://stream-gallery.pages.dev/">The viewer on its own</a></li>
+      <li><a id="paper" href="https://arxiv.org/abs/2606.06248">The paper (arXiv preprint)</a></li>
+      <!-- <li><a id="code" href="TODO-repo-url">Simulation and analysis code</a></li> -->
+      <!-- <li><a href="TODO-poster.pdf">Conference poster (PDF)</a></li> -->
+      <!-- <li><a data-viewer href="https://stream-gallery.pages.dev/">The viewer on its own</a></li> -->
     </ul>
     <p style="font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-top:2.5rem">
-      Anna Parul · CNES Postdoctoral Fellow, LIRA / Observatoire de Paris
+      Anna Parul - Postdoctoral Researcher
     </p>
   </div>
 </footer>
@@ -605,7 +648,7 @@
   (function () {
     var VH_PER_FRAME = 30;           // scroll track length per frame, in vh
     var TRACK_MIN_VH = 140;
-    var TRACK_MAX_VH = 500;
+    var TRACK_MAX_VH = 900;          // long sequences (112 frames) need room to scrub smoothly
 
     function placeholderSrc(k, total, path, arW, arH) {
       var w = 800, h = Math.round(800 * arH / arW);
