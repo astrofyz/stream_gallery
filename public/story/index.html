@@ -297,7 +297,7 @@
   <div class="col">
     <p class="byline byline--top">
       <span>Author: Anna Parul </span>
-      <a href="https://arxiv.org/abs/2606.06248">Read the full paper</a>
+      <!-- <a href="https://arxiv.org/abs/2606.06248">Read the full paper</a> -->
       <!-- <a href="#code">Code</a> -->
     </p>
     <h1>Dissolving star clusters help reveal the structure of the Galaxy</h1>
@@ -318,8 +318,15 @@
     <!-- <p class="eyebrow" id="s1">01 · The Galaxy and its inhabitants</p> -->
     <h2>The Milky Way and its inhabitants</h2>
 
+    <figure>
+      <!-- Static image of the Galaxy. Drop the file at public/story/figures/galaxy.png -->
+      <img src="figures/galaxy.png" width="1280" height="806" alt="Gaia's all-sky view of our Milky Way Galaxy and neighbouring galaxies">
+      <figcaption>Gaia's all-sky view of the Milky Way and neighbouring galaxies (Copyright: ESA/Gaia/DPAC)</figcaption>
+      <!-- https://www.eso.org/public/france/images/ESA_Gaia_DR2_AllSky_Brightness_Colour_black_bg_8k/?lang -->
+    </figure>  
+
     <p>
-      Below is the image of our Galaxy, the Milky Way, as viewed by the <a href="https://www.esa.int/Science_Exploration/Space_Science/Gaia">Gaia satellite</a>.  
+      This is our Galaxy, the Milky Way, as viewed by the <a href="https://www.esa.int/Science_Exploration/Space_Science/Gaia">Gaia satellite</a>.  
       The majority of stars are located in a disk-like structure. 
     </p>
 
@@ -328,15 +335,13 @@
       numerous spiral arms, rings, and bars — bright elongated structures in the center of the galaxy. 
     </p>
 
-    <figure>
-      <!-- Static image of the Galaxy. Drop the file at public/story/figures/galaxy.png -->
-      <img src="figures/galaxy.png" width="1280" height="806" alt="Gaia's all-sky view of our Milky Way Galaxy and neighbouring galaxies">
-      <figcaption>Gaia's all-sky view of our Milky Way Galaxy and neighbouring galaxies (Copyright: ESA/Gaia/DPAC)</figcaption>
-      <!-- https://www.eso.org/public/france/images/ESA_Gaia_DR2_AllSky_Brightness_Colour_black_bg_8k/?lang -->
-    </figure>  
+    <p>
+      Nothing travels faster than light, and light itself needs about 100,000 years to cross the Milky Way. 
+      No spacecraft is going to leave the Galaxy and photograph it from outside.
+      So we have to map it from within, using the positions and motions of the observed stars.
+    </p>
 
     <p>
-      We have to study our Galaxy from the inside, relying on the positions and motions of almost two billion stars. 
       We think that, for an observer far, far away, 
       our Galaxy would look like this: a disk with a bar in the center and several spiral arms. 
     </p>
@@ -363,9 +368,9 @@
     <h2>What is an open cluster?</h2>
 
     <p>
-      An <a href="https://en.wikipedia.org/wiki/Open_cluster">open cluster</a> is a loose group of stars that formed 
+      <a href="https://en.wikipedia.org/wiki/Open_cluster">Open clusters</a> are loose groups of stars that formed 
       together from the same cloud of gas and remain bound by gravity.
-      They are relatively young, contain a modest number of stars, and live in the disk of the Galaxy.
+      They are relatively young, contain from a few dozens to a few thousands of stars, and live in the disk of the Galaxy.
     </p>
 
     <p>
@@ -670,6 +675,9 @@
     </p>
     <p style="font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-top:.5rem">
       All images and animations are courtesy of the author unless stated otherwise in the caption.
+    </p>
+    <p style="font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-top:.5rem">
+      The code used to run simulations and analyze the data will be publicly available upon acceptance of the paper which is currently under review.
     </p>
   </div>
 </footer>
