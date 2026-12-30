@@ -8,20 +8,20 @@ Mobile random-cluster viewer. The **app** ships on Cloudflare Pages; **NPZ data*
 |-------|------|
 | `index.html`, JS/CSS | Cloudflare Pages (`dist/`) |
 | `catalog.csv` | Cloudflare Pages (`public/` → `dist/`) |
-| `tmp/{Cluster}_{omega}.npz` | Cloudflare R2 bucket |
+| `frame002/{Cluster}_{omega}.npz` | Cloudflare R2 bucket |
 
 `manifest.json` is no longer required — the catalog drives which clusters appear, and all nine Ω_b runs use a fixed naming scheme.
 
 ## Data layout (one NPZ per cluster × Ω_b)
 
-**Filename:** `tmp/{Cluster}_{omega}.npz`
+**Filename:** `frame002/{Cluster}_{omega}.npz`
 
 - `{Cluster}` — exact catalog name (e.g. `ASCC_110`, `Berkeley_89`)
 - `{omega}` — `0` for no-bar, else `20`, `25`, `30`, `35`, `39`, `45`, `50`, `55`
 
-**Example:** `tmp/ASCC_110_20.npz`
+**Example:** `frame002/ASCC_110_20.npz`
 
-**Arrays inside each file** (flat float64, no pickled dicts):
+**Arrays inside each file** (flat float32, no pickled dicts):
 
 | Key | Purpose |
 |-----|---------|
@@ -33,9 +33,9 @@ Mobile random-cluster viewer. The **app** ships on Cloudflare Pages; **NPZ data*
 ## How the app reads files
 
 1. Pick random row from `catalog.csv` → `cluster` name.
-2. For each selected run (`nobar` → `0`, `omega-20` → `20`, …), build path `tmp/{cluster}_{omega}.npz`.
-3. **Dev:** fetch from `stream_gallery/public/tmp/…` (same origin).
-4. **Prod:** fetch from `VITE_DATA_BASE` + `tmp/…` on R2.
+2. For each selected run (`nobar` → `0`, `omega-20` → `20`, …), build path `frame002/{cluster}_{omega}.npz`.
+3. **Dev:** fetch from `stream_gallery/public/frame002/…` (same origin).
+4. **Prod:** fetch from `VITE_DATA_BASE` + `frame002/…` on R2.
 5. Unzip NPZ with `fflate`, parse each `.npy` with `npyjs`.
 6. Map keys into `{ stream, orbit, bfOrbit }` bundles cached per `cluster|runId`.
 7. **Stream** view uses `stream_*`; **Orbit** uses `orbit_*` (galactic centre at origin); **Bar** uses `bf_orbit_*` (bar centre at origin).
@@ -50,7 +50,7 @@ Mobile random-cluster viewer. The **app** ships on Cloudflare Pages; **NPZ data*
 
 ```bash
 cd stream_gallery
-# NPZ files live in public/tmp/{Cluster}_{omega}.npz
+# NPZ files live in public/frame002/{Cluster}_{omega}.npz
 
 npm install
 npm run dev
@@ -61,38 +61,31 @@ Place your curated `public/catalog.csv` (`Cluster` column required; `logAge50` o
 
 ## Step 1 — Prepare files
 
+From the repo root (`stream_viewer/`), which holds the simulation data and the catalogue:
+
 ```bash
-# Required: your catalog
-#   stream_gallery/public/catalog.csv
-
-# Required: flat NPZ tree
-#   stream_gallery/public/tmp/ASCC_110_0.npz
-#   stream_gallery/public/tmp/ASCC_110_20.npz
-#   …
+~/anaconda3/bin/python scripts/build_gallery.py --folder frame002
 ```
 
-Save in Python (flat arrays only):
-
-```python
-np.savez(
-    f"public/tmp/{cl_name}_{omega}",
-    stream_x=..., stream_y=...,
-    orbit_x=..., orbit_y=...,
-    bf_orbit_x=..., bf_orbit_y=...,
-    stream_isescaper=...,  # optional
-)
-```
+It writes `stream_gallery/public/frame002/` and updates `stream_gallery/public/catalog.csv` (ages and frequency ratios). The clusters shown are the rows of `catalog.csv`.
 
 ## Step 2 — Create R2 bucket and upload
 
 ```bash
 wrangler r2 bucket create stream-gallery-data
 
-# From repo root (uploads stream_gallery/public/tmp → R2 tmp/):
-./scripts/upload_gallery_r2.sh
+# From repo root (one file at a time, slow for the full set):
+./scripts/upload_gallery_r2.sh frame002
 ```
 
-Or upload via the R2 dashboard (drag `tmp/` into the bucket). No CLI needed for that path.
+Faster, with an rclone remote whose key covers this bucket (called `r2gallery` here):
+
+```bash
+rclone copy stream_gallery/public/frame002 r2gallery:stream-gallery-data/frame002 \
+  --s3-no-check-bucket --checksum --progress --transfers 32 --exclude ".DS_Store"
+```
+
+Or upload via the R2 dashboard (drag the folder into the bucket). No CLI needed for that path.
 
 **Wrangler v4 note:** `wrangler r2 object put` defaults to **local** dev storage. The upload script passes `--remote` so objects go to your real bucket. If you see `Resource location: local` in the output, re-run with `--remote`.
 
@@ -101,7 +94,7 @@ Or upload via the R2 dashboard (drag `tmp/` into the bucket). No CLI needed for 
 Object keys on R2 must be:
 
 ```text
-tmp/{Cluster}_{omega}.npz
+frame002/{Cluster}_{omega}.npz
 ```
 
 ## Step 3 — Public access + CORS
@@ -143,9 +136,8 @@ Cloudflare dashboard → **R2** → `stream-gallery-data` → **Settings**:
 |------|-------|
 | `VITE_BASE` | `/` |
 | `VITE_DATA_BASE` | `https://pub-<id>.r2.dev/` |
-| `VITE_DATA_PREFIX` | `tmp` (optional; default is `tmp`) |
 
-`VITE_DATA_BASE` should be the R2 public root (trailing slash optional). The app requests `{VITE_DATA_BASE}tmp/{Cluster}_{omega}.npz`.
+`VITE_DATA_BASE` should be the R2 public root (trailing slash optional). The folder name is `DATA_FOLDER` in `src/constants.ts` (a `VITE_DATA_PREFIX` variable is no longer read). The app requests `{VITE_DATA_BASE}frame002/{Cluster}_{omega}.npz`.
 
 ## Step 5 — Verify
 
@@ -153,7 +145,7 @@ Cloudflare dashboard → **R2** → `stream-gallery-data` → **Settings**:
 2. Loading ring ≥ 1.5 s, then random cluster from your catalog
 3. **Stream** / **Orbit** / **Bar** toggles work
 4. Run chips on the left; escape-time coloring when `stream_isescaper` present
-5. Network tab: `GET https://pub-*.r2.dev/tmp/SomeCluster_20.npz` → 200, CORS OK
+5. Network tab: `GET https://pub-*.r2.dev/frame002/SomeCluster_20.npz` → 200, CORS OK
 
 ## Troubleshooting
 
@@ -170,8 +162,16 @@ Cloudflare dashboard → **R2** → `stream-gallery-data` → **Settings**:
 | Change | Action |
 |--------|--------|
 | App code | `git push` → Pages auto-rebuilds |
-| `catalog.csv` | Commit in `stream_gallery/public/`, push |
-| NPZ data | Re-run `upload_gallery_r2.sh` (no Pages rebuild needed) |
+| Clusters shown | Delete rows in `public/catalog.csv`, commit, push |
+| New simulations | See below |
+
+**New simulations go in a new folder**, so the live page keeps working meanwhile:
+
+1. Step 1 with a new `--folder` name
+2. Set `DATA_FOLDER` (and `SOLAR_CIRCLE_RADIUS_KPC`, if the frame changed) in `src/constants.ts`
+3. Upload the folder (step 2) and check that one file opens
+4. Commit and push: data, resonance labels and solar circle switch together
+5. Once the page works, delete the old folder in the bucket
 
 ## Production smoke test (local)
 

@@ -2,7 +2,6 @@
 
 interface ImportMetaEnv {
   readonly VITE_DATA_BASE?: string;
-  readonly VITE_DATA_PREFIX?: string;
   readonly VITE_MANIFEST_URL?: string;
   readonly VITE_CATALOG_URL?: string;
 }

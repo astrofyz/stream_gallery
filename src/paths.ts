@@ -1,9 +1,6 @@
-import { OMEGA_B_VALUES } from "./constants";
+import { DATA_FOLDER, OMEGA_B_VALUES } from "./constants";
 
 export type RunId = "nobar" | `omega-${number}`;
-
-export const GALLERY_DATA_PREFIX =
-  import.meta.env.VITE_DATA_PREFIX?.trim() || "tmp";
 
 export function parseRunId(id: string): RunId | null {
   if (id === "nobar") return "nobar";
@@ -18,11 +15,10 @@ export function runIdToOmegaSuffix(runId: RunId): number {
   return Number(runId.replace("omega-", ""));
 }
 
-/** Relative path: tmp/{Cluster}_{omega}.npz (cluster name as in catalog). */
+/** Relative path: {DATA_FOLDER}/{Cluster}_{omega}.npz (cluster name as in catalog). */
 export function runNpzPath(clusterCatalogName: string, runId: RunId): string {
   const omega = runIdToOmegaSuffix(runId);
-  const prefix = GALLERY_DATA_PREFIX.replace(/\/$/, "");
-  return `${prefix}/${clusterCatalogName}_${omega}.npz`;
+  return `${DATA_FOLDER}/${clusterCatalogName}_${omega}.npz`;
 }
 
 export function defaultRunIds(): RunId[] {

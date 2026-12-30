@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { SOLAR_CIRCLE_RADIUS_KPC } from "./constants";
 import type { ManifestRun } from "./manifest";
 import { runColor } from "./plot";
 
@@ -63,7 +64,7 @@ export default function RunChips({
           className={`run-chip run-chip--sun ${sunChipOn ? "run-chip--on" : ""}`}
           style={{ "--chip-color": "#e8b84a" } as CSSProperties}
           aria-pressed={sunChipOn}
-          aria-label="Solar circle 8.34 kpc"
+          aria-label={`Solar circle ${SOLAR_CIRCLE_RADIUS_KPC} kpc`}
           onClick={onToggleSunChip}
         >
           <span className="run-chip__sun" aria-hidden>

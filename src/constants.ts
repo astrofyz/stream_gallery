@@ -1,8 +1,14 @@
 /** Bar pattern speeds (folder suffix omega_b). */
 export const OMEGA_B_VALUES = [20, 25, 30, 35, 39, 45, 50, 55] as const;
 
-/** Solar circle overlay radius (kpc) in orbit / bar-frame views. */
-export const SOLAR_CIRCLE_RADIUS_KPC = 8.34;
+/**
+ * Folder with the {Cluster}_{omega}.npz files, on R2 and under public/. Change it together with
+ * catalog.csv and SOLAR_CIRCLE_RADIUS_KPC, so that all three go live in the same push.
+ */
+export const DATA_FOLDER = "frame002";
+
+/** Solar circle overlay radius (kpc) in orbit / bar-frame views: R0 of MWrefframe002.yaml. */
+export const SOLAR_CIRCLE_RADIUS_KPC = 8.179;
 
 export const SNAPSHOT_FILE = "last_snapshot.npz";
 export const ORBIT_FILE = "backward_orbit.npz";
